@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PassBat · bilan de santé de la batterie hybride</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="pita"></div>
+<header>
+  <div><div class="logo">Pass<span>Bat</span></div>
+  <div class="tag">Le passeport santé de la batterie pour l'occasion marocaine · prototype</div></div>
+  <div class="etapes"><span id="e1" class="on">1 · Brancher</span><span id="e2">2 · Rouler 15 min</span><span id="e3">3 · Certifier</span><span id="e4">4 · Réparer</span></div>
+</header>
+<div class="banniere">⚠ Prototype de hackathon. Les 3 véhicules de démonstration utilisent des <b>données simulées</b> (outils/generer_demo.py). Les seuils sont provisoires et seront calibrés sur des véhicules réels.</div>
+<main>
+  <section class="carte">
+    <h2>1 · Véhicule testé</h2>
+    <div class="corps">
+      <div id="liste"></div>
+      <label class="fichier">… ou importer un relevé OBD réel (CSV : t_s, courant_A, temp_C, bloc_01_V…)
+        <input type="file" id="fichier" accept=".csv"></label>
+      <button class="go" id="lancer">▶ Lancer le trajet test (accéléré ×30)</button>
+      <p class="note">Le boîtier OBD-II lit la tension de chaque bloc pendant que la voiture accélère et freine. Aucune ouverture du pack, aucune intervention haute tension.</p>
+    </div>
+  </section>
+  <section class="droite">
+    <div class="carte">
+      <h2>2 · Radiographie du pack en direct (jumeau numérique)</h2>
+      <div class="corps">
+        <svg id="pack" viewBox="0 0 980 170"></svg>
+        <div class="legende"><span><i style="background:#279432"></i>bon</span><span><i style="background:#f2b134"></i>à surveiller</span><span><i style="background:#c0462e"></i>faible</span><span id="horloge"></span></div>
+        <canvas id="courbe" width="1200" height="200"></canvas>
+        <div class="note">Bleu : courant batterie (A, &gt;0 = accélération). Gris : écart de tension entre le bloc le plus haut et le plus bas (V).</div>
+      </div>
+    </div>
+    <div class="grille">
+      <div class="carte"><h2>3 · Diagnostic</h2><div class="corps" id="diag"><p class="note">Lancez un trajet test.</p></div></div>
+      <div class="carte"><h2>4 · Décision : réparer, pas jeter</h2><div class="corps" id="eco"><p class="note">—</p></div></div>
+    </div>
+    <div class="carte"><h2>Bilan certifié PassBat</h2><div class="corps" id="cert"><p class="note">Le bilan apparaît à la fin du trajet.</p></div></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="data/demo.js"></script>
+<script src="qr.js"></script>
+<script src="moteur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

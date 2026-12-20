@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PassBat · vérification du bilan</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .boite { max-width: 560px; margin: 24px auto; }
+  .ok { color: #279432; font-weight: 700; } .ko { color: #c0462e; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="pita"></div>
+<header><div><div class="logo">Pass<span>Bat</span></div><div class="tag">Vérification d'un bilan batterie</div></div></header>
+<div class="boite carte"><h2>Bilan PassBat</h2><div class="corps" id="out">Lecture…</div></div>
+<script src="data/demo.js"></script>
+<script src="moteur.js"></script>
+<script>
+(async function () {
+  const out = document.getElementById("out");
+  try {
+    const b64 = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+    const c = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const libelles = { saine: "Batterie saine", reparable: "Réparable bloc par bloc", remplacer: "Remplacement du pack conseillé", refaire: "Test à refaire" };
+    let verif = "";
+    const demo = window.PASSBAT_DEMO[c.id];
+    if (demo) {
+      const h = await PassBatMoteur.empreinte(demo.csv);
+      verif = h.slice(0, 16) === c.h
+        ? `<p class="ok">✔ Empreinte conforme au relevé enregistré.</p>`
+        : `<p class="ko">✘ Empreinte différente : le bilan a été modifié.</p>`;
+    } else {
+      verif = `<p class="note">Relevé hors démonstration : dans la version complète, l'empreinte est comparée au registre PassBat. Prototype : registre non connecté.</p>`;
+    }
+    out.innerHTML = `
+      <div class="verdict ${c.c}">${libelles[c.c] || c.c}</div>
+      <div class="stat">${c.i}<small> /100</small></div>
+      <p class="note">Indice d'homogénéité des blocs (pas une capacité absolue).</p>
+      <table>
+        <tr><td>VIN</td><td class="n">${c.vin}</td></tr>
+        <tr><td>Kilométrage au test</td><td class="n">${Number(c.km).toLocaleString("fr-FR")} km</td></tr>
+        <tr><td>Date</td><td class="n">${c.d}</td></tr>
+        <tr><td>Blocs faibles</td><td class="n">${c.f.length ? c.f.map((b) => "B" + b).join(", ") : "aucun"}</td></tr>
+        <tr><td>Blocs à surveiller</td><td class="n">${c.s && c.s.length ? c.s.map((b) => "B" + b).join(", ") : "aucun"}</td></tr>
+        <tr><td>Empreinte</td><td class="n mono">${c.h}…</td></tr>
+      </table>
+      ${verif}
+      ${c.sim ? `<p class="alerte">Démonstration : relevé simulé, pas un vrai véhicule.</p>` : ""}`;
+  } catch (e) {
+    out.innerHTML = `<p class="ko">Lien de vérification illisible.</p>`;
+  }
+})();
+</script>
+</body>
+</html>
